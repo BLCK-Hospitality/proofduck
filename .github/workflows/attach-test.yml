@@ -1,0 +1,26 @@
+name: attach test (throwaway)
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Attach one image with the workflow token
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh --version
+          if ! gh pr comment --help | grep -q -- '--attach'; then
+            echo "runner gh has no --attach, installing 2.107.0"
+            curl -fsSL https://github.com/cli/cli/releases/download/v2.107.0/gh_2.107.0_linux_amd64.tar.gz | tar xz -C "$RUNNER_TEMP"
+            export PATH="$RUNNER_TEMP/gh_2.107.0_linux_amd64/bin:$PATH"
+            gh --version
+          fi
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "Attach test with the workflow token." --attach art/banner.png
