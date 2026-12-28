@@ -1,7 +1,7 @@
 name: attach test (throwaway)
 on: pull_request
 permissions:
-  contents: read
+  contents: write
   pull-requests: write
 jobs:
   attach:
