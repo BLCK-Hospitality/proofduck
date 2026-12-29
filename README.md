@@ -4,17 +4,64 @@
 
 <p align="center"><b>"It works on my machine."</b><br>Cool. Can the duck see it?</p>
 
-> 🐣 **Still hatching.** This page describes what proofduck is going to be. It isn't ready to install yet.
+> 🐣 **Still hatching.** `peek` works from a clone. Everything else on this page is the plan.
 
 ## What is this?
 
-You label a pull request. proofduck starts a throwaway copy of your app, gives it some pretend data, has a look around in a real browser, and reports back **on the PR** with screenshots.
+Your coding agent says it's done. proofduck opens your app in a real browser, takes screenshots and reports what loaded and what didn't, so the agent can look before you have to.
 
 No more approving a change because the diff "looks right".
 
-## How it works
+## Try Peek
 
-1. 🏷️ **Label** your PR.
+You need Node 20 or newer. proofduck isn't on npm yet, so run it from a clone:
+
+```bash
+git clone https://github.com/BLCK-Hospitality/proofduck
+cd proofduck
+npm install
+npx playwright install chromium
+```
+
+Start your app, then run this from your app's folder:
+
+```bash
+node path/to/proofduck/bin/proofduck.mjs peek http://localhost:3000 dashboard settings
+```
+
+```text
+✅ /dashboard  200
+❌ /settings  HTTP 500
+```
+
+A page fails on an error status, a redirect somewhere else or missing text. Screenshots, page text and `result.json` land in `.proofduck/runs/`, which git ignores. Add `--json` for agents. Exit codes: `0` all passed, `1` a page failed, `2` refused or not set up.
+
+Write routes without the leading slash, because Git Bash on Windows rewrites `/dashboard` into a file path.
+
+### Signing in and expectations
+
+Put `proofduck.config.json` in your app's folder:
+
+```json
+{
+  "signIn": { "path": "/login" },
+  "routes": [{ "path": "/dashboard", "text": "Welcome" }],
+  "allowedHosts": []
+}
+```
+
+Set `PROOFDUCK_EMAIL` and `PROOFDUCK_PASSWORD` to a **test account**. The default is a plain email and password form; override `emailSelector`, `passwordSelector` or `submitSelector` under `signIn`. For anything else, point `signIn.script` at your own module: `export default async ({ page, baseUrl, email, password }) => {}`.
+
+### What keeps it safe, and what doesn't
+
+- Only localhost is visited unless you list a host in `allowedHosts`. Never list production.
+- A request carrying the password to any other host is blocked. If your auth server lives elsewhere, list it.
+- Evidence is deleted if the password shows up in page text or console output. Screenshots aren't scanned.
+- It is not a sandbox. A sign-in script is your own code, WebSockets aren't checked, and whoever can edit the config or the screenshots can change the result. A local run is feedback for your agent, not proof for a reviewer.
+
+## How the full thing will work
+
+1. 🦆 **Ask.** You or your agent run one command. Running it in CI comes after.
 2. 📦 **Boot** a disposable copy of your app, with no internet.
 3. 🌱 **Seed** the data the change needs, such as a user, an order or a booking.
 4. 👀 **Look** at the pages. If something needs clicking, an agent does the clicking.
@@ -68,7 +115,8 @@ A classic token can reach every repo you can, so think before you store one.
 
 ## What you'll need
 
-- GitHub Actions
+- Node 20 or newer
+- GitHub Actions, for the CI run
 - Docker Compose (for Proof and Proof that clicks)
 - Your own Anthropic API key, for the verdict and the clicking
 - Fakes for outside services such as payments and email
@@ -90,7 +138,7 @@ Tell us about your app:
 
 1. What language and framework?
 2. Which database?
-3. Do you use GitHub Actions?
+3. Which coding agent do you use, and do you use GitHub Actions?
 4. Does it already start with Docker Compose?
 5. Which outside services can't it run without?
 

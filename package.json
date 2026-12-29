@@ -1,0 +1,12 @@
+{
+  "name": "proofduck",
+  "version": "0.1.0",
+  "description": "Open your app's pages in a real browser and screenshot them, so your agent can see what it built.",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "proofduck": "bin/proofduck.mjs" },
+  "files": ["bin", "src"],
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test test/hosts.test.mjs test/peek.test.mjs" },
+  "dependencies": { "playwright": "1.65.2" }
+}
