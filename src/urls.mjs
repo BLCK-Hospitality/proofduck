@@ -36,7 +36,7 @@ export function toRouteUrl(route, base) {
   if (/^[A-Za-z]:[\\/]/.test(route)) {
     throw new SetupError(
       `"${route}" looks like a route your shell rewrote into a file path (Git Bash does this). ` +
-        'Drop the leading slash: use "dashboard" instead of "/dashboard".',
+        'Drop the leading slash: use "dashboard" instead of "/dashboard", and "." for the home page.',
     );
   }
   const absolute = /^[a-z][a-z0-9+.-]*:/i.test(route) || route.startsWith('//');

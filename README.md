@@ -36,7 +36,7 @@ node path/to/proofduck/bin/proofduck.mjs peek http://localhost:3000 dashboard se
 
 A page fails on an error status, a redirect somewhere else or missing text. Screenshots, page text and `result.json` land in `.proofduck/runs/`, which git ignores. Add `--json` for agents. Exit codes: `0` all passed, `1` a page failed, `2` refused or not set up.
 
-Write routes without the leading slash, because Git Bash on Windows rewrites `/dashboard` into a file path.
+Write routes without the leading slash, and use `.` for the home page, because Git Bash on Windows rewrites `/dashboard` into a file path.
 
 ### Signing in and expectations
 
@@ -54,7 +54,7 @@ Set `PROOFDUCK_EMAIL` and `PROOFDUCK_PASSWORD` to a **test account**. The defaul
 
 ### What keeps it safe, and what doesn't
 
-- Only localhost is visited unless you list a host in `allowedHosts`. Never list production.
+- It only starts on localhost or a host you list in `allowedHosts`. If a page redirects elsewhere, it fails and no screenshot or page text is saved. Never list production.
 - A request carrying the password to any other host is blocked. If your auth server lives elsewhere, list it.
 - Evidence is deleted if the password shows up in page text or console output. Screenshots aren't scanned.
 - It is not a sandbox. A sign-in script is your own code, WebSockets aren't checked, and whoever can edit the config or the screenshots can change the result. A local run is feedback for your agent, not proof for a reviewer.
@@ -81,7 +81,7 @@ A failed check stays failed. The AI can make a verdict stricter, never kinder.
 
 | Start here | What you give it | What you get |
 |---|---|---|
-| 🥚 **Peek** | A preview URL and a test account | Screenshots of the pages you list. No AI, little setup. |
+| 🥚 **Peek** | A local or allowed URL, and a test account if you need sign-in | Screenshots of the pages you list. No AI, little setup. |
 | 🐥 **Proof** | A Docker Compose file and a sign-in command | A verdict on your PR, from a disposable copy. |
 | 🦆 **Proof that clicks** | The same | The agent fills in forms and walks through flows. |
 

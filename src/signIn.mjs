@@ -4,12 +4,41 @@ import { SetupError } from './errors.mjs';
 import { isAllowed, redact, samePath, toRouteUrl } from './urls.mjs';
 
 const TIMEOUT_MS = 10_000;
+const MAX_HOPS = 5;
 
 function carries(request, password) {
   const haystack = `${request.url()}\n${request.postData() ?? ''}`;
   const forms = [password, encodeURIComponent(password), JSON.stringify(password).slice(1, -1)];
   forms.push(new URLSearchParams({ p: password }).toString().slice(2));
   return forms.some((form) => haystack.includes(form));
+}
+
+/**
+ * The browser re-sends the body on a 307 or 308 without asking us again, so walk the whole chain
+ * first and hand the browser the response only if every hop stays on an allowed host.
+ */
+async function checkRedirects(route, allowedHosts, blocked) {
+  const request = route.request();
+  let url = request.url();
+  let first = null;
+  for (let hop = 0; hop < MAX_HOPS; hop += 1) {
+    const response = await route.fetch({ url, maxRedirects: 0 }).catch(() => null);
+    if (!response) {
+      return null;
+    }
+    first ??= response;
+    const location = response.headers().location;
+    if (![307, 308].includes(response.status()) || !location) {
+      return first;
+    }
+    const next = new URL(location, url);
+    if (!isAllowed(next.href, allowedHosts)) {
+      blocked.push(next.hostname);
+      return null;
+    }
+    url = next.href;
+  }
+  return null;
 }
 
 /** Stops any request carrying the password from reaching a host that is not allowed, redirects included. */
@@ -23,19 +52,8 @@ async function guardPassword(context, password, allowedHosts, blocked) {
       blocked.push(new URL(request.url()).hostname);
       return route.abort();
     }
-    const response = await route.fetch({ maxRedirects: 0 }).catch(() => null);
-    if (!response) {
-      return route.abort();
-    }
-    const location = response.headers().location;
-    if ([307, 308].includes(response.status()) && location) {
-      const next = new URL(location, request.url());
-      if (!isAllowed(next.href, allowedHosts)) {
-        blocked.push(next.hostname);
-        return route.abort();
-      }
-    }
-    return route.fulfill({ response });
+    const response = await checkRedirects(route, allowedHosts, blocked);
+    return response ? route.fulfill({ response }) : route.abort();
   });
 }
 

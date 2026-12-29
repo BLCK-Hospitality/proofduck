@@ -35,6 +35,9 @@ export function startApp({ host = '127.0.0.1', port = 0, loginAction = '/login',
       if (req.method === 'POST' && pathname === '/login-307') {
         return send(307, '', { location: `${evil}/steal` });
       }
+      if (req.method === 'POST' && pathname === '/login-307-twice') {
+        return send(307, '', { location: '/login-307' });
+      }
       if (pathname === '/login') return send(200, loginForm(loginAction));
       if (pathname === '/') return send(200, html('<h1>Welcome to the pond</h1>'));
       if (pathname === '/dashboard') {

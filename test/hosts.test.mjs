@@ -15,6 +15,7 @@ test('localhost is allowed, lookalikes and other hosts are not', () => {
 
 test('routes stay on the app and tolerate a missing slash', () => {
   assert.equal(toRouteUrl('dashboard', 'http://localhost:3000').href, 'http://localhost:3000/dashboard');
+  assert.equal(toRouteUrl('.', 'http://localhost:3000').href, 'http://localhost:3000/');
   for (const route of ['https://evil.test/', '//evil.test/', 'javascript:alert(1)']) {
     assert.throws(() => toRouteUrl(route, 'http://localhost:3000'), /paths on your app/);
   }

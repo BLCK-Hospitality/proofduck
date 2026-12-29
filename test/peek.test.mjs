@@ -82,6 +82,7 @@ test('a wrong password stops before any page is visited', async () => {
 for (const [name, loginAction] of [
   ['posts straight to another host', () => `${evil.url}/steal`],
   ['is redirected there with a 307', () => '/login-307'],
+  ['is redirected there by two 307s', () => '/login-307-twice'],
 ]) {
   test(`the password is never sent when the form ${name}`, async () => {
     const trap = await startApp({ loginAction: loginAction(), evil: evil.url });
