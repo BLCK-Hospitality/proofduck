@@ -50,6 +50,22 @@ An empty app proves nothing. A **seed** is a small, named recipe for test data.
 - proofduck runs each new or changed seed and posts a screenshot and the changed rows. **You check them.**
 - A seed added in the same PR can't earn a green verdict until it's merged. Nobody grades their own homework.
 
+## Screenshots on the PR
+
+The plan is to post them with the [GitHub CLI](https://cli.github.com), version 2.99 or newer:
+
+```bash
+gh pr comment <number> --body "What the duck saw" --attach screenshot.png
+```
+
+| Where it runs | Screenshots show up as |
+|---|---|
+| Your machine or your agent's, after `gh auth login` | Inline images (per GitHub's docs, not tested by us yet) |
+| GitHub Actions with a classic personal access token | Inline images (per GitHub's docs, not tested by us yet) |
+| GitHub Actions with the default `GITHUB_TOKEN` | A download link. We tested it: attaching is refused. |
+
+A classic token can reach every repo you can, so think before you store one.
+
 ## What you'll need
 
 - GitHub Actions
